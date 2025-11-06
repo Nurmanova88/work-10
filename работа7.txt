@@ -1,0 +1,138 @@
+
+#include <iostream>
+#include <cstdlib>
+#include <ctime>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+vector<int> generateNumbers() {
+
+    setlocale(LC_ALL, "RU");
+
+    vector<int> numbers;
+    srand(time(0));
+
+    while (numbers.size() < 3) {
+        int num = rand() % 10 + 1;
+        if (find(numbers.begin(), numbers.end(), num) == numbers.end()) {
+            numbers.push_back(num);
+        }
+    }
+    return numbers;
+}
+
+// Функция для отображения главного меню
+void showMainMenu() {
+    setlocale(LC_ALL, "RU");
+
+    cout << "[ + ] Игра \"Угадайка\"" << endl;
+    cout << "[ 1 ] Начать игру" << endl;
+    cout << "[ 2 ] Выйти" << endl;
+    cout << "[ > ] Выберите пункт: ";
+}
+
+// Функция для запуска игры
+void startGame() {
+    setlocale(LC_ALL, "RU");
+
+    vector<int> secretNumbers = generateNumbers();
+    int attempts = 5;
+    int guessedCount = 0;
+    vector<int> guessedNumbers;
+
+    cout << "\n[ + ] Игра началась! Угадайте 3 числа от 1 до 10" << endl;
+
+    while (attempts > 0 && guessedCount < 3) {
+        // Отображение текущего состояния игры
+        cout << "[ + ] Угаданных чисел: [ " << guessedCount << " / 3 ]" << endl;
+        cout << "[ + ] Попыток: [ " << attempts << " ]" << endl;
+
+        int guess;
+        cout << "[ > ] Угадать число: ";
+        cin >> guess;
+
+        // Проверка на корректность ввода
+        if (cin.fail() || guess < 1 || guess > 10) {
+            cout << "[ ! ] Ошибка: введите число от 1 до 10!" << endl;
+            cin.clear();
+            cin.ignore(10000, '\n');
+            continue; // Не снимаем попытку при ошибке
+        }
+
+        // Проверка, угадано ли число
+        bool isGuessed = false;
+        for (int num : secretNumbers) {
+            if (num == guess) {
+                // Проверяем, не угадано ли это число уже
+                if (find(guessedNumbers.begin(), guessedNumbers.end(), guess) == guessedNumbers.end()) {
+                    isGuessed = true;
+                    guessedNumbers.push_back(guess);
+                    guessedCount++;
+                    break;
+                }
+            }
+        }
+
+        // Вывод результата
+        if (isGuessed) {
+            setlocale(LC_ALL, "RU");
+            cout << "[ + ] Вы угадали число!" << endl;
+        }
+        else {
+            cout << "[ - ] Вы не угадали число!" << endl;
+        }
+
+        attempts--;
+        cout << endl; // Пустая строка для разделения
+    }
+
+    // Проверка результата игры
+    if (guessedCount == 3) {
+        setlocale(LC_ALL, "RU");
+        cout << "[ + ] Поздравляем! Вы выиграли!" << endl;
+        cout << "[ + ] Загаданные числа были: ";
+        for (int num : secretNumbers) {
+            cout << num << " ";
+        }
+        cout << endl;
+    }
+    else {
+        cout << "[ - ] К сожалению, вы проиграли!" << endl;
+        cout << "[ + ] Загаданные числа были: ";
+        for (int num : secretNumbers) {
+            cout << num << " ";
+        }
+        cout << endl;
+    }
+
+    cout << endl;
+}
+
+int main() {
+    int choice;
+
+    do {
+        showMainMenu();
+        cin >> choice;
+
+        switch (choice) {
+        case 1:
+            startGame();
+            break;
+
+        case 2:
+            cout << "[ + ] Выход из программы. До свидания!" << endl;
+            break;
+
+        default:
+            cout << "[ ! ] Ошибка: выберите пункт 1 или 2" << endl;
+            cin.clear();
+            cin.ignore(10000, '\n');
+            break;
+        }
+
+    } while (choice != 2);
+
+    return 0;
+}
